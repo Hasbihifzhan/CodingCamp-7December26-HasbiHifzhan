@@ -1,0 +1,599 @@
+/* ===================================================================
+   BudgetVis – style.css
+   Single stylesheet. Mobile-first, then desktop via media queries.
+   =================================================================== */
+
+/* ── 1. CSS Variables (Light theme default) ──────────────────────── */
+:root {
+  --bg-page:        #f0f2f5;
+  --bg-card:        #ffffff;
+  --bg-header:      #ffffff;
+  --bg-input:       #f7f8fa;
+  --bg-chip:        #e9ecef;
+  --bg-chip-active: #4f46e5;
+
+  --text-primary:   #1a1a2e;
+  --text-secondary: #6b7280;
+  --text-on-accent: #ffffff;
+
+  --accent:         #4f46e5;
+  --accent-hover:   #4338ca;
+  --danger:         #ef4444;
+  --danger-hover:   #dc2626;
+  --success:        #10b981;
+  --warning-bg:     #fff3cd;
+  --warning-border: #ffc107;
+  --warning-text:   #856404;
+
+  --border:         #e5e7eb;
+  --shadow-sm:      0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:      0 4px 12px rgba(0,0,0,.10);
+
+  --radius-sm:      6px;
+  --radius-md:      12px;
+  --radius-lg:      18px;
+
+  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --transition: 0.2s ease;
+}
+
+/* ── 2. Dark Theme ───────────────────────────────────────────────── */
+body.dark {
+  --bg-page:        #0f0f1a;
+  --bg-card:        #1a1a2e;
+  --bg-header:      #16213e;
+  --bg-input:       #0f3460;
+  --bg-chip:        #16213e;
+  --bg-chip-active: #7c3aed;
+
+  --text-primary:   #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-on-accent: #ffffff;
+
+  --accent:         #7c3aed;
+  --accent-hover:   #6d28d9;
+  --danger:         #f87171;
+  --danger-hover:   #ef4444;
+
+  --warning-bg:     #2d2000;
+  --warning-border: #d97706;
+  --warning-text:   #fbbf24;
+
+  --border:         #2d3748;
+  --shadow-sm:      0 1px 3px rgba(0,0,0,.3);
+  --shadow-md:      0 4px 12px rgba(0,0,0,.4);
+}
+
+/* ── 3. Reset & Base ─────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ── 4. Header ───────────────────────────────────────────────────── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: background var(--transition);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.app-logo { font-size: 1.5rem; }
+
+.app-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.theme-toggle {
+  background: var(--bg-chip);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 2.25rem;
+  height: 2.25rem;
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.theme-toggle:hover { transform: rotate(20deg); background: var(--border); }
+
+/* ── 5. Main Layout ──────────────────────────────────────────────── */
+.app-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ── 6. Balance Card ─────────────────────────────────────────────── */
+.balance-card {
+  background: linear-gradient(135deg, var(--accent) 0%, #7c3aed 100%);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.75rem;
+  color: #fff;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.balance-label {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.balance-amount {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.balance-meta { font-size: 0.8rem; opacity: 0.75; }
+
+/* Over-limit pulse on the balance card */
+.balance-card.over-limit {
+  animation: pulse-warning 1.5s ease-in-out 2;
+}
+
+@keyframes pulse-warning {
+  0%, 100% { box-shadow: var(--shadow-md); }
+  50%       { box-shadow: 0 0 0 6px rgba(239,68,68,.35), var(--shadow-md); }
+}
+
+/* ── 7. Limit Banner ─────────────────────────────────────────────── */
+.limit-banner {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* ── 8. Card Base ────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+}
+
+/* ── 9. Grid Layout ──────────────────────────────────────────────── */
+.grid-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 760px) {
+  .grid-layout { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+@media (min-width: 1000px) {
+  .grid-layout { grid-template-columns: 480px 1fr; }
+}
+
+.left-panel, .right-panel { display: flex; flex-direction: column; gap: 1rem; }
+
+/* ── 10. Form ────────────────────────────────────────────────────── */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+}
+
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-group input,
+.form-group select {
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  padding: 0.6rem 0.8rem;
+  outline: none;
+  transition: border-color var(--transition), background var(--transition);
+  width: 100%;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+  background: var(--bg-card);
+}
+
+.form-group input.input-error,
+.form-group select.input-error {
+  border-color: var(--danger);
+}
+
+.error-msg {
+  font-size: 0.78rem;
+  color: var(--danger);
+  min-height: 1rem;
+}
+
+.category-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.category-row select { flex: 1; }
+
+/* ── 11. Buttons ─────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.6rem 1.1rem;
+  transition: background var(--transition), transform var(--transition), opacity var(--transition);
+  white-space: nowrap;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary { background: var(--accent); color: var(--text-on-accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-secondary {
+  background: var(--bg-chip);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--border); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { color: var(--danger); border-color: var(--danger); }
+
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: var(--danger-hover); }
+
+.btn-full { width: 100%; margin-top: 0.25rem; }
+
+.btn-sm { padding: 0.45rem 0.7rem; font-size: 0.82rem; }
+.btn-icon { padding: 0.35rem 0.5rem; font-size: 0.85rem; border-radius: var(--radius-sm); }
+
+/* ── 12. Spending Limit ──────────────────────────────────────────── */
+.limit-card {}
+
+.limit-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.limit-row input {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.limit-row input:focus { border-color: var(--accent); }
+
+.limit-current {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* ── 13. Transaction List ────────────────────────────────────────── */
+.list-card {}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.list-header .card-title { margin-bottom: 0; }
+
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sort-label { font-size: 0.8rem; color: var(--text-secondary); }
+
+.sort-controls select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  padding: 0.3rem 0.5rem;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Filter chips */
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.filter-label { font-size: 0.78rem; color: var(--text-secondary); }
+
+.filter-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.chip {
+  background: var(--bg-chip);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.25rem 0.65rem;
+  transition: all var(--transition);
+}
+
+.chip:hover { background: var(--border); }
+.chip.active {
+  background: var(--bg-chip-active);
+  border-color: var(--bg-chip-active);
+  color: #fff;
+}
+
+/* Transaction items */
+.tx-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+/* custom scrollbar */
+.tx-list::-webkit-scrollbar { width: 5px; }
+.tx-list::-webkit-scrollbar-track { background: transparent; }
+.tx-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+.tx-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition), border-color var(--transition);
+  animation: slide-in 0.25s ease;
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.tx-item:hover { background: var(--bg-chip); }
+
+.tx-item.over-limit-item {
+  border-left: 3px solid var(--danger);
+}
+
+.tx-emoji {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  width: 2rem;
+  text-align: center;
+}
+
+.tx-info { flex: 1; min-width: 0; }
+
+.tx-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.1rem;
+}
+
+.tx-category {
+  font-size: 0.72rem;
+  background: var(--bg-chip);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  color: var(--text-secondary);
+}
+
+.tx-date { font-size: 0.72rem; color: var(--text-secondary); }
+
+.tx-amount {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--danger);
+  flex-shrink: 0;
+}
+
+.tx-delete {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 0.2rem 0.3rem;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  opacity: 0.6;
+  transition: opacity var(--transition), color var(--transition), background var(--transition);
+}
+
+.tx-delete:hover { opacity: 1; color: var(--danger); background: rgba(239,68,68,.1); }
+
+.empty-state {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  padding: 1.5rem 0;
+}
+
+/* ── 14. Chart Card ──────────────────────────────────────────────── */
+.chart-card {
+  position: sticky;
+  top: 72px;
+}
+
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.chart-empty {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  padding: 2rem 0;
+}
+
+/* ── 15. Modal ───────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.15s ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  width: min(360px, 92vw);
+  box-shadow: 0 20px 50px rgba(0,0,0,.2);
+}
+
+.modal h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+/* ── 16. Footer ──────────────────────────────────────────────────── */
+.app-footer {
+  text-align: center;
+  padding: 1.25rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ── 17. Utility ─────────────────────────────────────────────────── */
+.hidden { display: none !important; }
+
+/* ── 18. Mobile tweaks ───────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .balance-amount { font-size: 1.75rem; }
+  .app-title { font-size: 1.1rem; }
+  .tx-list { max-height: 320px; }
+  .chart-card { position: static; }
+}

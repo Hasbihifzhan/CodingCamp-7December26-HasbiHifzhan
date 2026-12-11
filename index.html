@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BudgetVis – Expense & Budget Visualizer</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body class="light">
+
+    <!-- ── HEADER ───────────────────────────────────────────────── -->
+    <header class="app-header">
+      <div class="header-left">
+        <span class="app-logo">💰</span>
+        <h1 class="app-title">Budget Tracker</h1>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </header>
+
+    <!-- ── MAIN LAYOUT ───────────────────────────────────────────── -->
+    <main class="app-main">
+
+      <!-- Balance Card -->
+      <section class="balance-card" id="balanceCard">
+        <p class="balance-label">Total Spent</p>
+        <h2 class="balance-amount" id="totalBalance">Rp 0</h2>
+        <div class="balance-meta">
+          <span id="txCount">0 transactions</span>
+        </div>
+      </section>
+
+      <!-- Spending Limit Banner -->
+      <div class="limit-banner hidden" id="limitBanner">
+        ⚠️ You have exceeded your spending limit of <strong id="limitDisplay"></strong>!
+      </div>
+
+      <!-- Two-Column Grid -->
+      <div class="grid-layout">
+
+        <!-- LEFT: Form + List -->
+        <div class="left-panel">
+
+          <!-- Add Transaction Form -->
+          <section class="card form-card">
+            <h2 class="card-title">Add Transaction</h2>
+            <form id="transactionForm" novalidate>
+
+              <div class="form-group">
+                <label for="itemName">Item Name</label>
+                <input type="text" id="itemName" placeholder="e.g. Lunch, Grab ride…" autocomplete="off" />
+                <span class="error-msg" id="itemNameError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="amount">Amount (Rp)</label>
+                <input type="number" id="amount" placeholder="e.g. 25000" min="1" />
+                <span class="error-msg" id="amountError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="category">Category</label>
+                <div class="category-row">
+                  <select id="category">
+                    <option value="">— Select category —</option>
+                    <option value="Food">🍜 Food</option>
+                    <option value="Transport">🚌 Transport</option>
+                    <option value="Fun">🎮 Fun</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="openAddCategoryBtn" title="Add custom category">＋</button>
+                </div>
+                <span class="error-msg" id="categoryError"></span>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Add Transaction</button>
+            </form>
+          </section>
+
+          <!-- Add Custom Category Modal (inline) -->
+          <div class="modal-overlay hidden" id="addCategoryModal">
+            <div class="modal">
+              <h3>New Category</h3>
+              <div class="form-group">
+                <label for="newCategoryEmoji">Emoji</label>
+                <input type="text" id="newCategoryEmoji" maxlength="2" placeholder="e.g. 🏠" />
+              </div>
+              <div class="form-group">
+                <label for="newCategoryName">Name</label>
+                <input type="text" id="newCategoryName" placeholder="e.g. Housing" />
+                <span class="error-msg" id="newCategoryError"></span>
+              </div>
+              <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelAddCategory">Cancel</button>
+                <button class="btn btn-primary" id="confirmAddCategory">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spending Limit Setter -->
+          <section class="card limit-card">
+            <h2 class="card-title">Spending Limit</h2>
+            <div class="limit-row">
+              <input type="number" id="limitInput" placeholder="Set a limit (Rp)" min="1" />
+              <button class="btn btn-secondary btn-sm" id="setLimitBtn">Set</button>
+              <button class="btn btn-ghost btn-sm" id="clearLimitBtn" title="Remove limit">✕</button>
+            </div>
+            <p class="limit-current" id="limitCurrent"></p>
+          </section>
+
+          <!-- Transaction List Controls -->
+          <section class="card list-card">
+            <div class="list-header">
+              <h2 class="card-title">Transactions</h2>
+              <div class="sort-controls">
+                <label for="sortBy" class="sort-label">Sort:</label>
+                <select id="sortBy">
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                  <option value="amount-desc">Amount ↓</option>
+                  <option value="amount-asc">Amount ↑</option>
+                  <option value="category">Category A–Z</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Filter by category -->
+            <div class="filter-row" id="filterRow">
+              <span class="filter-label">Filter:</span>
+              <div class="filter-chips" id="filterChips">
+                <button class="chip active" data-filter="All">All</button>
+              </div>
+            </div>
+
+            <ul class="tx-list" id="transactionList">
+              <!-- filled by JS -->
+            </ul>
+            <p class="empty-state hidden" id="emptyState">No transactions yet. Add one above!</p>
+          </section>
+
+        </div><!-- /left-panel -->
+
+        <!-- RIGHT: Chart -->
+        <div class="right-panel">
+          <section class="card chart-card">
+            <h2 class="card-title">Spending by Category</h2>
+            <div class="chart-wrapper">
+              <canvas id="spendingChart"></canvas>
+            </div>
+            <p class="chart-empty hidden" id="chartEmpty">Chart will appear once you add transactions.</p>
+          </section>
+        </div>
+
+      </div><!-- /grid-layout -->
+    </main>
+
+    <footer class="app-footer">
+      <p>BudgetVis &copy; 2026 · Data stored locally in your browser</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
